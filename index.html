@@ -134,6 +134,7 @@ body.fullmap .app{min-height:0}body.fullmap main{flex:none;padding:0;position:re
 .gbottom{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;background:var(--card);border-radius:22px;box-shadow:0 -2px 26px #2b1d1a2e;padding:14px;max-height:45%;overflow:auto}
 .rsum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.big2{font:700 26px Satoshi,sans-serif;color:var(--ok)}
 body.fullmap .fctrl{top:calc(128px + env(safe-area-inset-top))}
+body.fullmap .lpanel{top:calc(128px + env(safe-area-inset-top))}
 .mtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.mtabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font:600 12.5px/1.1 Satoshi,sans-serif;padding:6px 2px;cursor:pointer;white-space:nowrap}
 .mtabs button.on{background:var(--pk);color:#fff}.mtabs svg{width:18px;height:18px}
 .opt2{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 12px;margin:6px 0;cursor:pointer;font:15px Satoshi,sans-serif}
@@ -141,6 +142,14 @@ body.fullmap .fctrl{top:calc(128px + env(safe-area-inset-top))}
 .lb{display:inline-flex;align-items:center;gap:3px;border-radius:6px;padding:1px 6px;font:700 12.5px Satoshi,sans-serif;white-space:nowrap}
 .steps2{list-style:none;padding:0;margin:8px 0}.steps2 li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}.steps2 li:last-child{border:0}.steps2 .tm{flex:none;width:44px;color:var(--mute);font-variant-numeric:tabular-nums}
 .vtcbox{background:var(--lvs);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:14.5px}
+.urg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.ub{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:64px;border-radius:16px;background:var(--pr);color:#fff;text-decoration:none;box-shadow:0 4px 14px #b2226733}
+.ub b{font:400 26px/1 Antipasto,Satoshi,sans-serif}.ub span{font:600 12.5px Satoshi,sans-serif;margin-top:3px;opacity:.92}.ub:focus-visible{outline:3px solid var(--lv);outline-offset:2px}
+.alert .ub{background:#fff;color:var(--pr)}
+.tbphone{width:40px;height:40px;border-radius:50%;border:0;background:var(--pr);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}.tbphone svg{width:20px;height:20px}
+.secrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.prod{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.prod:last-child{border:0}
+.fphone{width:50px;height:50px;border-radius:50%;border:3px solid #fff;background:var(--pr);color:#fff;display:grid;place-items:center;box-shadow:0 4px 18px #b2226755;cursor:pointer}.fphone svg{width:22px;height:22px}
 .lightnote{display:flex;align-items:center;gap:8px;background:#fff4c2;color:#2b1d1a;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600;margin-top:10px}
 .perm{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.perm:last-of-type{border:0}
 .hero{text-align:center;padding:24px 4px}.hero svg{width:150px;height:auto}
@@ -316,17 +325,19 @@ function home(){
   return `<h1>Bonjour ${esc(S.user.fn)}</h1><p class="mute">Un appui sur le bouton lance l'alerte immédiatement et enregistre le son autour de vous.</p>
   ${trip}
   <div class="sos" id="sos"><div class="halo"></div><button id="sosb" data-act="sos" aria-label="Lancer une alerte">SOS<span>Appuyer</span></button></div>
+  ${urgRow()}
   <div class="row" style="margin-top:4px"><button class="btn ghost g" data-tab="map">Préparer un trajet</button><button class="btn ghost g" data-act="silent">Alerte silencieuse</button></div>
   ${micBanner()}
   <div class="card"><h3>Vos proches de confiance</h3>${S.contacts.map(c=>`<div class="li"><div class="ic">${esc(c.n[0]||'?')}</div><div class="g">${esc(c.n)}<br><small>${esc(c.p)}</small></div></div>`).join('')||'<p class="mute">Aucun proche ajouté.</p>'}
   <button class="btn ghost sm" data-tab="net">Gérer</button></div>
-  <p class="note">Danger immédiat : appelez le 17 ou le 112. Par SMS : 114. AelySafe complète les secours, il ne les remplace pas.</p>`;
+  <p class="mute" style="font-size:13px">AelySafe complète les secours, il ne les remplace pas.</p>`;
 }
 function alertView(){
   const a=T.alert,s=Math.floor((Date.now()-a.t0)/1000),mm=String(Math.floor(s/60)).padStart(2,'0'),ss=String(s%60).padStart(2,'0');
   const near=PLACES.map(p=>({...p,d:Math.round(Math.hypot(p.x-a.me.x,p.y-a.me.y)*6)})).sort((x,y)=>x.d-y.d).slice(0,3);
   return `<div class="alert"><div class="traine" aria-hidden="true"><svg width="120" height="72" viewBox="0 0 200 120"><path d="M200 0 C150 30 110 70 90 120 L200 120 Z" fill="#b7f6ff"/><path d="M200 30 C160 55 135 85 125 120 L200 120 Z" fill="#ed93bb"/><path d="M200 62 C175 78 162 98 158 120 L200 120 Z" fill="#fff9f2"/></svg></div><div class="row"><span class="pill" style="background:#fff3;color:#fff"><span class="dot live"></span>${a.silent?'Alerte silencieuse':'Alerte en cours'}</span><span class="sp g"></span><span class="big" id="clock">${mm}:${ss}</span></div>
   <p style="margin-top:10px">Votre position est partagée en temps réel près de <b>${esc(a.spot)}</b>.</p>
+  ${urgRow()}
   ${a.vtc?`<p class="recl">Véhicule transmis : ${esc(a.vtc.plate)}${a.vtc.car?' · '+esc(a.vtc.car):''}${a.vtc.driver?' · '+esc(a.vtc.driver):''}</p>`:''}
   <p class="recl">${a.rec.state==='on'?'<span class="recdot live"></span>Enregistrement audio en cours':a.rec.state==='off'?esc(a.rec.why):'Activation du micro…'}</p>${a.rec.state==='off'?`<button class="btn ghost sm" style="margin-top:8px;background:#fff;color:#b22267" data-act="retryrec">Activer le micro et enregistrer</button>`:''}
   <div class="row" style="margin-top:6px"><span class="pill" style="background:#fff2;color:#fff">Alerte envoyée à ${S.contacts.length} proche${S.contacts.length>1?'s':''}</span><span class="pill" style="background:#fff2;color:#fff">${a.helpers.length} personnes vérifiées à proximité</span></div></div>
@@ -336,7 +347,7 @@ function alertView(){
   <div class="card"><h3>Lieux de sûreté les plus proches</h3>${mapOK?nearReal(a.ll):near.map(p=>`<div class="li"><div class="ic" style="background:${TCOL[p.t]}">✓</div><div class="g">${esc(p.n)}<br><small>Ouvert ${esc(p.h)}</small></div><b style="white-space:nowrap">${p.d} m</b></div>`).join('')}</div>
   <div class="card"><h3>Je suis en sécurité</h3><label class="f" for="cpin">Code d'annulation</label><input type="password" id="cpin" inputmode="numeric" maxlength="4" style="font:800 22px Satoshi;letter-spacing:.4em">
   ${T.err?`<p class="err">${esc(T.err)}</p>`:''}<button class="btn lv" style="margin-top:10px" data-act="cancel">Arrêter l'alerte</button></div>
-  <p class="note">Appelez le 17 ou le 112 si la situation s'aggrave.</p>`;
+`;
 }
 function mapViewSVG(){
   const sel=PLACES.find(p=>p.id===T.sel);
@@ -395,7 +406,7 @@ function meView(){
   <tr><td>Gratuite</td><td>Application, alertes, carte, trajets, réseau. Avec une montre connectée déjà possédée.</td></tr>
   <tr><td>Objet AelySafe</td><td>Bracelet ou porte-clés à acheter (prix à définir), pour ceux qui n'ont pas de montre.</td></tr></table>
   <p style="margin-top:8px">Votre équipement : <b>${devName()}</b></p></div>
-  <div class="card">${deviceBody(false)}</div>
+  <button class="card secrow" data-act="security"><div class="ic" style="background:var(--pk)">${ico('shield')}</div><div class="g"><b>Sécurité</b><br><small class="mute">Objet connecté${S.paired?' appairé':''} · produits de prévention partenaires</small></div>${ico('chev')}</button>
   ${permsCard()}
   <div class="card"><h3>Enregistrements audio des alertes</h3><p class="mute">Chaque alerte enregistre automatiquement le son autour de vous, comme preuve. V0 : conservés uniquement sur ce téléphone. En production : envoyés chiffrés au fil de l'eau, pour qu'ils ne soient pas perdus si le téléphone est pris.</p><div id="reclist"><p class="mute">Chargement…</p></div></div>
   <button class="btn ghost" data-act="reset">Supprimer mon compte et mes données</button>
@@ -415,10 +426,11 @@ function render(){
   const views={home,map:mapView,help:helpView,net:netView,me:meView};
   const tabs=[['home','Accueil'],['map','Carte'],['help','Aider'],['net','Réseau'],['me','Compte']];
   app.innerHTML=`<div class="top"><img src="assets/logo.png" alt="" width="24" height="33" style="display:block"><span class="n" style="color:var(--link);font-size:22px;letter-spacing:.06em">AelySafe</span><span class="sp"></span>
+  <button class="tbphone" data-act="urg" aria-label="Numéros d'urgence : 17, 112, 114">${ico('phone')}</button>
   ${T.alert?'<span class="pill" style="background:var(--pk);color:#fff"><span class="dot live"></span>Alerte</span>':S.tab==='help'?'<button class="pill pillbtn" data-act="charte">Charte d\'entraide</button>':S.tab==='net'?'<button class="pill pillbtn" data-act="addc2">+ Ajouter</button>':S.tab==='me'?'<button class="pill pillbtn" data-act="mydata">Mes données</button>':S.paired?`<button class="pill ok pillbtn" data-act="device" aria-label="Gérer mon objet connecté"><span class="dot"></span>${S.device==='watch'?'Montre':S.device==='key'?'Porte-clés':'Bracelet'} appairé${S.device==='watch'?'e':''}</button>`:'<button class="pill pillbtn" data-act="device" aria-label="Appairer un objet connecté">Appairer</button>'}</div>
   <main>${views[S.tab]()}</main>
   <nav class="tabs">${tabs.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}" aria-label="${l}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}</button>`).join('')}</nav>
-  ${T.modalKind==='check'?checkModal():T.modalKind==='device'?modalWrap(deviceBody(true)):T.modalKind==='charte'?modalWrap(charteBody()):T.modalKind==='data'?modalWrap(dataBody()):T.modalKind==='contact'?contactModal():T.modal||''}`;
+  ${T.modalKind==='check'?checkModal():T.modalKind==='urg'?modalWrap(urgBody()):T.modalKind==='security'?modalWrap(securityBody()):T.modalKind==='device'?modalWrap(deviceBody(true)):T.modalKind==='charte'?modalWrap(charteBody()):T.modalKind==='data'?modalWrap(dataBody()):T.modalKind==='contact'?contactModal():T.modal||''}`;
   document.body.classList.toggle('fullmap',S.tab==='map'&&mapOK!==false&&!T.alert);
   fitMain();
   afterRender();
@@ -475,6 +487,8 @@ document.addEventListener('click',e=>{
   if(a==='pair'){el.disabled=true;el.textContent='Recherche de l\'objet…';setTimeout(()=>{S.paired=true;save();render();toast(devName()+' connecté')},1200)}
   if(a==='unpair'){S.paired=false;save();render();toast('Objet dissocié')}
   if(a==='device'){T.modalKind='device';render()}
+  if(a==='urg'){T.modalKind='urg';render()}
+  if(a==='security'){T.modalKind='security';render()}
   if(a==='closemodal'){T.modalKind=null;render()}
   if(a==='sos'||a==='press'){T.modalKind=null;startAlert(false)}
   if(a==='silent')startAlert(true);
@@ -632,7 +646,7 @@ function afterRender(){
   M.getSource('ae-user').setData(myLL&&inArea(myLL)&&!a?fc([pt(myLL,{})]):fc([]));
 }
 const IC={layers:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',loc:'<path d="M3 11 21 3l-8 18-2-8-8-2Z"/>',bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
-  x:'<path d="M6 6l12 12M18 6 6 18"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',back:'<path d="M15 18l-6-6 6-6"/>',swap:'<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',dir:'<path d="M12 2 22 12 12 22 2 12Z"/><path d="M10 14v-3h5M13 8.5 15.5 11 13 13.5"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',bus:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21v-4M16 21v-4"/><circle cx="8.5" cy="14" r=".8"/><circle cx="15.5" cy="14" r=".8"/>',car:'<path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3z"/><circle cx="7.5" cy="13" r=".8"/><circle cx="16.5" cy="13" r=".8"/>',taxi:'<path d="M10 3h4v3h-4zM5 17v-5l2-5h10l2 5v5M3 17h18v3H3z"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',walk:'<circle cx="13" cy="4" r="2"/><path d="m9 21 3-7 3 3v4M7 12l3-4 4 1 2 3"/>'};
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',back:'<path d="M15 18l-6-6 6-6"/>',swap:'<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',dir:'<path d="M12 2 22 12 12 22 2 12Z"/><path d="M10 14v-3h5M13 8.5 15.5 11 13 13.5"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',chev:'<path d="m9 6 6 6-6 6"/>',glass:'<path d="M7 3h10l-1 9a4 4 0 0 1-8 0Z"/><path d="M12 16v5M8 21h8M7.5 8h9"/>',bus:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21v-4M16 21v-4"/><circle cx="8.5" cy="14" r=".8"/><circle cx="15.5" cy="14" r=".8"/>',car:'<path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3z"/><circle cx="7.5" cy="13" r=".8"/><circle cx="16.5" cy="13" r=".8"/>',taxi:'<path d="M10 3h4v3h-4zM5 17v-5l2-5h10l2 5v5M3 17h18v3H3z"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',walk:'<circle cx="13" cy="4" r="2"/><path d="m9 21 3-7 3 3v4M7 12l3-4 4 1 2 3"/>'};
 const ico=(k,c='')=>`<svg class="ficon ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 function mapView(){
   if(mapOK===false)return mapViewSVG();
@@ -662,6 +676,7 @@ function mapView(){
   <div class="gtop">${top}</div>
   <div class="fctrl">
     <button class="fsos" data-act="sos" aria-label="Lancer une alerte">SOS</button>
+    <button class="fphone" data-act="urg" aria-label="Numéros d'urgence : 17, 112, 114">${ico('phone')}</button>
     <div class="fgroup">
       <button class="${T.layers?'on':''}" data-act="layers" aria-label="Calques et légende" aria-expanded="${!!T.layers}">${ico('layers')}</button>
       <button class="${lit?'lit':''}" data-act="lights" aria-label="${lit?'Éteindre l\'éclairage renforcé':'Allumer les lampadaires autour de moi'}" aria-pressed="${lit}">${ico('bulb')}</button>
@@ -987,6 +1002,25 @@ async function lightRoute(P){const cs=P&&P.walk;if(!cs||!cs.length)return;toast(
   pts=pts.filter(q=>distLine(q,cs)<=25);
   if(!pts.length){toast('Aucun lampadaire référencé le long de ce trajet');return}
   RLAMPS={pts,src};render();toast(`${pts.length} lampadaires s'allumeront à votre passage (simulation : en production, demande envoyée au réseau d'éclairage de la ville)`)}
+
+/* ---------- numéros d'urgence, toujours à portée de main ---------- */
+function urgRow(){return `<div class="urg" role="group" aria-label="Numéros d'urgence"><a class="ub" href="tel:17"><b>17</b><span>Police</span></a><a class="ub" href="tel:112"><b>112</b><span>Urgences</span></a><a class="ub" href="sms:114"><b>114</b><span>Par SMS</span></a></div>`}
+function urgBody(){return `<h2>Numéros d'urgence</h2>${urgRow()}
+  <ul style="padding-left:18px;margin:6px 0;font-size:14.5px"><li><b>17</b> : police secours, en cas de danger ou d'agression.</li><li><b>112</b> : numéro d'urgence européen, qui fonctionne depuis n'importe quel téléphone.</li><li><b>114</b> : par SMS, si vous ne pouvez pas parler ou entendre.</li></ul>
+  <p class="mute" style="font-size:13px">Les appels partent du téléphone : depuis un ordinateur, ces boutons ne font rien.</p>`}
+
+/* ---------- partie Sécurité : objet connecté + produits de prévention ---------- */
+const PRODUCTS=[
+ {n:'I Drink Safe',by:'Docteur B (France)',d:'Bracelet avec des pastilles réactives : une goutte de la boisson suffit pour repérer le GHB en quelques secondes.'},
+ {n:'Lisa',by:'Clear Drink (France)',d:'Test vendu en pharmacie qui recherche une dizaine de substances utilisées dans la soumission chimique.'},
+ {n:'Check Your Drink (CYD)',by:'En pharmacie',d:'Bandelettes à usage unique : une goutte de la boisson sur deux zones de test.'},
+ {n:'Drink Detective',by:'Sous-verre de dépistage',d:'Sous-verre en papier avec deux zones qui réagissent au GHB et à la kétamine.'}];
+function securityBody(){return `<h2>Sécurité</h2>
+  <div class="card" style="margin:10px 0">${deviceBody(false)}</div>
+  <h3 style="margin-top:16px">Produits de prévention</h3>
+  <p class="mute" style="margin:4px 0 6px">Tester son verre en soirée. Ces marques sont des pistes de partenariat, pas encore des partenaires.</p>
+  ${PRODUCTS.map(p=>`<div class="prod"><div class="ic" style="background:var(--co)">${ico('glass')}</div><div class="g"><b>${esc(p.n)}</b> <small class="mute">· ${esc(p.by)}</small><br><small>${esc(p.d)}</small></div></div>`).join('')}
+  <p class="note">Un test négatif ne garantit pas l'absence de toute substance. En cas de malaise après avoir bu : appelez le 15 ou le 112, et demandez à une personne de confiance de rester avec vous.</p>`}
 
 /* ---------- objet connecté ---------- */
 function modalWrap(inner){return `<div class="modal" role="dialog" aria-modal="true"><div class="card">${inner}<button class="btn ghost" style="margin-top:10px" data-act="closemodal">Fermer</button></div></div>`}
