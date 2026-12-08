@@ -13,6 +13,9 @@ Prototype cliquable de l'application de sécurité personnelle AelySafe (Challen
 - Enregistrement audio automatique pendant toute l'alerte (micro du téléphone) : réécoute et téléchargement dès la fin de l'alerte, puis dans Compte ; suppression seulement après confirmation et code PIN
 - Réseau d'entraide en temps réel entre téléphones : l'aidant reçoit l'alerte (vibration + notification) ; quand il accepte, la personne en danger reçoit une vibration et une notification « Quelqu'un vient vous aider »
 - Installable sur l'écran d'accueil (PWA)
+- Trajets à pied, en transports en commun, en voiture et en VTC / taxi
+- Protection VTC : plaque, véhicule, chauffeur et lien de partage de la course envoyés aux proches ; suivi GPS du téléphone comparé à l'itinéraire prévu ; « Tout va bien ? » en cas de détour, d'arrêt prolongé ou de retard, puis alerte silencieuse sans réponse sous 60 s
+- « Éclairer mon trajet » : lampadaires le long du parcours à pied qui s'allument au passage (simulation smart city)
 - Autorisations micro et notifications demandées par le téléphone lui-même (fenêtres du système) dès l'ouverture ; réglages dans Compte
 - Bouton en haut à droite selon l'onglet : Appairer (Accueil), Charte d'entraide (Aider), + Ajouter (Réseau), Mes données (Compte)
 - Proches de confiance : bouton Modifier, retrait seulement depuis la fiche avec double confirmation
@@ -36,6 +39,8 @@ Tout tourne dans le navigateur (localStorage), aucun serveur. Ouvrir `index.html
 | Commissariats de police | Open Data Haute-Garonne (`commissariats-de-police-haute-garonne`) | gratuit |
 | Pharmacies, hôpitaux, gendarmeries, gares (+ secours si Tisséo indisponible) | Overpass API (OpenStreetMap) | gratuit, usage raisonnable |
 | Alertes en temps réel entre téléphones | ntfy.sh (sans compte) | gratuit |
+| Itinéraires en transports en commun (Tisséo, SNCF…) | Transitous (MOTIS), usage non commercial et modéré, attribution https://transitous.org/sources/ | gratuit |
+| Itinéraires en voiture | OSRM FOSSGIS (`routed-car`) | gratuit |
 | Recherche d'adresse | Photon (`photon.komoot.io`) | gratuit, usage raisonnable |
 | Itinéraire à pied | OSRM FOSSGIS (`routing.openstreetmap.de`) | gratuit, usage raisonnable |
 

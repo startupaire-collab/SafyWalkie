@@ -53,7 +53,7 @@ main{flex:1;padding:18px 18px 110px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:3px solid var(--lv);outline-offset:2px}
 label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
-input[type=text],input[type=date],input[type=password],input[type=tel],select{width:100%;font:16px Satoshi,sans-serif;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+input[type=text],input[type=date],input[type=password],input[type=tel],input[type=url],select{width:100%;font:16px Satoshi,sans-serif;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
 .chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-size:14.5px}.chk input{width:22px;height:22px;flex:none;accent-color:var(--pk);margin-top:1px}
 .opt{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:16px;padding:14px;margin:8px 0;cursor:pointer;background:var(--card)}
 .opt.on{border-color:var(--pk);background:var(--soft)}.opt input{accent-color:var(--pk);width:20px;height:20px}
@@ -134,6 +134,13 @@ body.fullmap .app{min-height:0}body.fullmap main{flex:none;padding:0;position:re
 .gbottom{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;background:var(--card);border-radius:22px;box-shadow:0 -2px 26px #2b1d1a2e;padding:14px;max-height:45%;overflow:auto}
 .rsum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.big2{font:700 26px Satoshi,sans-serif;color:var(--ok)}
 body.fullmap .fctrl{top:calc(128px + env(safe-area-inset-top))}
+.mtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.mtabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font:600 12.5px/1.1 Satoshi,sans-serif;padding:6px 2px;cursor:pointer;white-space:nowrap}
+.mtabs button.on{background:var(--pk);color:#fff}.mtabs svg{width:18px;height:18px}
+.opt2{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 12px;margin:6px 0;cursor:pointer;font:15px Satoshi,sans-serif}
+.opt2.on{border-color:var(--pk);background:var(--soft)}.opt2 .row{gap:6px}
+.lb{display:inline-flex;align-items:center;gap:3px;border-radius:6px;padding:1px 6px;font:700 12.5px Satoshi,sans-serif;white-space:nowrap}
+.steps2{list-style:none;padding:0;margin:8px 0}.steps2 li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}.steps2 li:last-child{border:0}.steps2 .tm{flex:none;width:44px;color:var(--mute);font-variant-numeric:tabular-nums}
+.vtcbox{background:var(--lvs);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:14.5px}
 .lightnote{display:flex;align-items:center;gap:8px;background:#fff4c2;color:#2b1d1a;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600;margin-top:10px}
 .perm{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.perm:last-of-type{border:0}
 .hero{text-align:center;padding:24px 4px}.hero svg{width:150px;height:auto}
@@ -305,7 +312,7 @@ function validate(){
 const devName=()=>({watch:'Montre connectée',band:'Bracelet AelySafe',key:'Porte-clés AelySafe'}[S.device]||'Aucun objet');
 function home(){
   if(T.alert)return alertView();
-  const trip=T.trip?`<div class="card" style="background:var(--lvs);border-color:transparent"><div class="row"><div class="g"><h3>Trajet en cours</h3><small>${esc(T.trip.a.n)} → ${esc(T.trip.b.n)} · suivi par ${S.contacts.length} proche${S.contacts.length>1?'s':''}</small></div><button class="btn lv sm" data-act="arrived">Je suis à destination</button></div></div>`:'';
+  const trip=T.trip?`<div class="card" style="background:var(--lvs);border-color:transparent"><div class="row"><div class="g"><h3>${T.trip.mode==='vtc'?'Protection VTC active':'Trajet en cours'}</h3><small>${T.trip.mode==='vtc'?esc(T.trip.vtc.plate)+' · ':''}${esc(T.trip.a.n)} → ${esc(T.trip.b.n)} · suivi par ${S.contacts.length} proche${S.contacts.length>1?'s':''}</small></div><button class="btn lv sm" data-act="arrived">Je suis à destination</button></div></div>`:'';
   return `<h1>Bonjour ${esc(S.user.fn)}</h1><p class="mute">Un appui sur le bouton lance l'alerte immédiatement et enregistre le son autour de vous.</p>
   ${trip}
   <div class="sos" id="sos"><div class="halo"></div><button id="sosb" data-act="sos" aria-label="Lancer une alerte">SOS<span>Appuyer</span></button></div>
@@ -320,6 +327,7 @@ function alertView(){
   const near=PLACES.map(p=>({...p,d:Math.round(Math.hypot(p.x-a.me.x,p.y-a.me.y)*6)})).sort((x,y)=>x.d-y.d).slice(0,3);
   return `<div class="alert"><div class="traine" aria-hidden="true"><svg width="120" height="72" viewBox="0 0 200 120"><path d="M200 0 C150 30 110 70 90 120 L200 120 Z" fill="#b7f6ff"/><path d="M200 30 C160 55 135 85 125 120 L200 120 Z" fill="#ed93bb"/><path d="M200 62 C175 78 162 98 158 120 L200 120 Z" fill="#fff9f2"/></svg></div><div class="row"><span class="pill" style="background:#fff3;color:#fff"><span class="dot live"></span>${a.silent?'Alerte silencieuse':'Alerte en cours'}</span><span class="sp g"></span><span class="big" id="clock">${mm}:${ss}</span></div>
   <p style="margin-top:10px">Votre position est partagée en temps réel près de <b>${esc(a.spot)}</b>.</p>
+  ${a.vtc?`<p class="recl">Véhicule transmis : ${esc(a.vtc.plate)}${a.vtc.car?' · '+esc(a.vtc.car):''}${a.vtc.driver?' · '+esc(a.vtc.driver):''}</p>`:''}
   <p class="recl">${a.rec.state==='on'?'<span class="recdot live"></span>Enregistrement audio en cours':a.rec.state==='off'?esc(a.rec.why):'Activation du micro…'}</p>${a.rec.state==='off'?`<button class="btn ghost sm" style="margin-top:8px;background:#fff;color:#b22267" data-act="retryrec">Activer le micro et enregistrer</button>`:''}
   <div class="row" style="margin-top:6px"><span class="pill" style="background:#fff2;color:#fff">Alerte envoyée à ${S.contacts.length} proche${S.contacts.length>1?'s':''}</span><span class="pill" style="background:#fff2;color:#fff">${a.helpers.length} personnes vérifiées à proximité</span></div></div>
   <div class="card" ${a.coming.length?'style="background:#b7f6ff;border-color:#b7f6ff;color:#2b1d1a"':''}><h3>Aide en route</h3>${a.coming.length?a.coming.map(n=>`<div class="li"><div class="ic" style="background:var(--ok)">${esc(n[0]||'?')}</div><div class="g"><b>${esc(n)}</b> a accepté votre appel et arrive</div></div>`).join(''):
@@ -410,7 +418,7 @@ function render(){
   ${T.alert?'<span class="pill" style="background:var(--pk);color:#fff"><span class="dot live"></span>Alerte</span>':S.tab==='help'?'<button class="pill pillbtn" data-act="charte">Charte d\'entraide</button>':S.tab==='net'?'<button class="pill pillbtn" data-act="addc2">+ Ajouter</button>':S.tab==='me'?'<button class="pill pillbtn" data-act="mydata">Mes données</button>':S.paired?`<button class="pill ok pillbtn" data-act="device" aria-label="Gérer mon objet connecté"><span class="dot"></span>${S.device==='watch'?'Montre':S.device==='key'?'Porte-clés':'Bracelet'} appairé${S.device==='watch'?'e':''}</button>`:'<button class="pill pillbtn" data-act="device" aria-label="Appairer un objet connecté">Appairer</button>'}</div>
   <main>${views[S.tab]()}</main>
   <nav class="tabs">${tabs.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}" aria-label="${l}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}</button>`).join('')}</nav>
-  ${T.modalKind==='device'?modalWrap(deviceBody(true)):T.modalKind==='charte'?modalWrap(charteBody()):T.modalKind==='data'?modalWrap(dataBody()):T.modalKind==='contact'?contactModal():T.modal||''}`;
+  ${T.modalKind==='check'?checkModal():T.modalKind==='device'?modalWrap(deviceBody(true)):T.modalKind==='charte'?modalWrap(charteBody()):T.modalKind==='data'?modalWrap(dataBody()):T.modalKind==='contact'?contactModal():T.modal||''}`;
   document.body.classList.toggle('fullmap',S.tab==='map'&&mapOK!==false&&!T.alert);
   fitMain();
   afterRender();
@@ -423,7 +431,7 @@ let tick=null;
 function startAlert(silent){
   const sp=SPOTS[Math.floor(Math.random()*SPOTS.length)];
   T.alert={t0:Date.now(),silent,spot:sp.n,me:{x:sp.x,y:sp.y},ll:sp.ll,helpers:[0,1,2,3].map(()=>({x:sp.x+(Math.random()-.5)*110,y:sp.y+(Math.random()-.5)*110})),hll:[0,1,2,3].map(()=>[sp.ll[0]+(Math.random()-.5)*.006,sp.ll[1]+(Math.random()-.5)*.004]),id:'aelysafe-a-'+rid(14),coming:[],rec:{state:'start'}};
-  startRec();netAlert();
+  if(T.trip&&T.trip.vtc)T.alert.vtc=T.trip.vtc;startRec();netAlert();
   if(navigator.geolocation)try{navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.longitude,p.coords.latitude];if(T.alert&&inArea(ll)){T.alert.ll=ll;T.alert.spot='votre position';T.alert.hll=T.alert.hll.map(()=>[ll[0]+(Math.random()-.5)*.006,ll[1]+(Math.random()-.5)*.004]);T.flown=0;pub(NET,{type:'update',id:T.alert.id,ll:ll.map(v=>+v.toFixed(4))});render()}},()=>{},{enableHighAccuracy:true,timeout:6000})}catch(e){}
   S.tab='home';T.err='';render();
   if(!silent&&navigator.vibrate)try{navigator.vibrate([200,100,200])}catch(e){}
@@ -479,7 +487,7 @@ document.addEventListener('click',e=>{
   if(a==='pick'){T.sel=el.dataset.id;render()}
   if(a==='trip'){const A=SPOTS[$('#ta').value],B=SPOTS[$('#tb').value];if(A===B){toast('Choisissez deux lieux différents');return}T.trip={a:A,b:B};render();toast('Trajet partagé avec vos proches')}
   if(mapAct(a,el)||liveAct(a,el)||permAct(a,el))return;
-  if(a==='arrived'){T.sheet='peek';T.trip=null;render();toast('Trajet terminé : vos proches ont reçu la confirmation.')}
+  if(a==='arrived'){T.sheet='peek';T.trip=null;RLAMPS=null;stopWatch();clearInterval(vtcT);render();toast('Trajet terminé : vos proches ont reçu la confirmation.')}
   if(a==='simin'){const sp=SPOTS[Math.floor(Math.random()*SPOTS.length)];T.incoming={n:['Léa','Inès','Thomas','Camille','Yanis'][Math.floor(Math.random()*5)],spot:sp.n,d:150+Math.floor(Math.random()*300),ctx:CONTEXTS[Math.floor(Math.random()*CONTEXTS.length)]};T.going=false;render()}
   if(a==='go'){if(!$('#charte').checked){toast('Acceptez la charte pour continuer');return}T.going=true;if(T.incoming?.real)pub(T.incoming.id,{type:'accept',n:String(S.user.fn||'Quelqu\'un').slice(0,30)});render()}
   if(a==='decline'){T.incoming=null;render();toast('D\'autres personnes à proximité ont reçu l\'alerte')}
@@ -543,7 +551,7 @@ function heatData(){let z=11;const rnd=()=>(z=z*16807%2147483647)/2147483647,f=[
   return fc(f)}
 function layers(){
   const src=(id,d)=>M.addSource(id,{type:'geojson',data:d||fc([])});
-  src('ae-zone');src('ae-ends');src('ae-lines');src('ae-stops');src('ae-places');src('ae-lamps');src('ae-user');src('ae-heat',heatData());src('ae-route');src('ae-me');src('ae-helpers');
+  src('ae-zone');src('ae-ends');src('ae-rlamps');src('ae-lines');src('ae-stops');src('ae-places');src('ae-lamps');src('ae-user');src('ae-heat',heatData());src('ae-route');src('ae-me');src('ae-helpers');
   const cap={'line-cap':'round','line-join':'round'};
   M.addLayer({id:'ae-zone',type:'fill',source:'ae-zone',paint:{'fill-color':'#ffd84d','fill-opacity':.22}});
   M.addLayer({id:'ae-zone-line',type:'line',source:'ae-zone',paint:{'line-color':'#f2b705','line-width':2,'line-dasharray':[2,2]}});
@@ -554,8 +562,11 @@ function layers(){
     'line-opacity':['interpolate',['linear'],['zoom'],11,['case',big,.95,0],13,['case',big,.95,.45]]}});
   M.addLayer({id:'ae-lines-lbl',type:'symbol',source:'ae-lines',filter:big,layout:{'symbol-placement':'line','text-field':['get','ref'],'text-size':12,'symbol-spacing':300,'text-font':FONT},paint:{'text-color':['get','c'],'text-halo-color':'#fff','text-halo-width':2}});
   M.addLayer({id:'ae-stops',type:'circle',source:'ae-stops',minzoom:14,paint:{'circle-color':['case',['==',['get','m'],'bus'],'#fff',['get','c']],'circle-stroke-color':['case',['==',['get','m'],'bus'],'#8e8cf0','#fff'],'circle-stroke-width':1.5,'circle-radius':['case',['==',['get','m'],'bus'],3,5]}});
-  M.addLayer({id:'ae-route-case',type:'line',source:'ae-route',layout:cap,paint:{'line-color':'#fff','line-width':10}});
-  M.addLayer({id:'ae-route',type:'line',source:'ae-route',layout:cap,paint:{'line-color':'#8e8cf0','line-width':6}});
+  M.addLayer({id:'ae-route-case',type:'line',source:'ae-route',filter:['!=',['get','w'],true],layout:cap,paint:{'line-color':'#fff','line-width':10}});
+  M.addLayer({id:'ae-route',type:'line',source:'ae-route',filter:['!=',['get','w'],true],layout:cap,paint:{'line-color':['coalesce',['get','c'],'#8e8cf0'],'line-width':6}});
+  M.addLayer({id:'ae-route-walk',type:'line',source:'ae-route',filter:['==',['get','w'],true],layout:cap,paint:{'line-color':'#8e8cf0','line-width':5,'line-dasharray':[0.1,1.8]}});
+  M.addLayer({id:'ae-rlamps-glow',type:'circle',source:'ae-rlamps',paint:{'circle-color':'#ffd84d','circle-radius':['interpolate',['linear'],['zoom'],13,5,18,22],'circle-blur':.9,'circle-opacity':['case',['==',['get','on'],1],.9,.18]}});
+  M.addLayer({id:'ae-rlamps',type:'circle',source:'ae-rlamps',paint:{'circle-color':['case',['==',['get','on'],1],'#fff6c4','#c9b870'],'circle-radius':['interpolate',['linear'],['zoom'],13,1.5,17,3.5],'circle-stroke-color':'#f2b705','circle-stroke-width':1}});
   M.addLayer({id:'ae-places',type:'circle',source:'ae-places',paint:{'circle-color':['get','c'],'circle-stroke-color':'#fff','circle-stroke-width':2,
     'circle-radius':['interpolate',['linear'],['zoom'],12,['case',['==',['get','k'],'partner'],7,4],16,['case',['==',['get','k'],'partner'],12,9]]}});
   M.addLayer({id:'ae-lamps-glow',type:'circle',source:'ae-lamps',paint:{'circle-color':'#ffd84d','circle-radius':['interpolate',['linear'],['zoom'],14,8,18,26],'circle-blur':.9,'circle-opacity':.85}});
@@ -604,7 +615,8 @@ function nearReal(ll){const all=(MD.all||allPlaces()).filter(f=>f.properties.k!=
   if(!all.length)return '<p class="mute">Chargement des lieux…</p>';
   return all.map(f=>({p:f.properties,d:Math.round(hav(ll,f.geometry.coordinates))})).sort((a,b)=>a.d-b.d).slice(0,3)
    .map(({p,d})=>`<div class="li"><div class="ic" style="background:${p.c}">✓</div><div class="g">${esc(p.n)}<br><small>${esc(KIND[p.k][0])}${p.h?' · '+esc(p.h):''}</small></div><b style="white-space:nowrap">${d} m</b></div>`).join('')}
-function setRoute(geo){if(!M)return;M.getSource('ae-route').setData(geo?fc([{type:'Feature',geometry:geo,properties:{}}]):fc([]));const c=geo&&geo.coordinates;M.getSource('ae-ends').setData(c&&c.length?fc([pt(c[0],{e:'a'}),pt(c[c.length-1],{e:'b'})]):fc([]))}
+function setRoute(feats){if(!M)return;M.getSource('ae-route').setData(fc(feats||[]));const c=feats&&feats.length?[feats[0].geometry.coordinates[0],feats[feats.length-1].geometry.coordinates.slice(-1)[0]]:null;
+  M.getSource('ae-ends').setData(c?fc([pt(c[0],{e:'a'}),pt(c[1],{e:'b'})]):fc([]))}
 function fitMain(){const mn=document.querySelector('main'),nv=document.querySelector('nav.tabs');if(!mn)return;if(document.body.classList.contains('fullmap')&&nv){mn.style.height=Math.max(300,innerHeight-nv.offsetHeight)+'px'}else mn.style.height=''}
 addEventListener('resize',()=>{fitMain();M&&M.resize()});
 function afterRender(){
@@ -616,22 +628,22 @@ function afterRender(){
   for(const id of ['ae-lines','ae-lines-case','ae-lines-lbl','ae-stops'])M.setLayoutProperty(id,'visibility',LAY.lines?'visible':'none');
   const a=T.alert;M.getSource('ae-me').setData(a?fc([pt(a.ll,{})]):fc([]));M.getSource('ae-helpers').setData(a?fc(a.hll.map(h=>pt(h,{}))):fc([]));
   if(a&&T.flown!==a.t0+String(a.ll)){T.flown=a.t0+String(a.ll);M.jumpTo({center:a.ll,zoom:15.4})}
-  const g=T.trip?.geo||T.plan?.geo||null;setRoute(g);
+  const P=T.trip||T.plan;setRoute(P?P.feats:null);M.getSource('ae-rlamps').setData(RLAMPS?fc(RLAMPS.pts.map(q=>pt(q,{on:lampOn(q)}))):fc([]));
   M.getSource('ae-user').setData(myLL&&inArea(myLL)&&!a?fc([pt(myLL,{})]):fc([]));
 }
 const IC={layers:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',loc:'<path d="M3 11 21 3l-8 18-2-8-8-2Z"/>',bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
-  x:'<path d="M6 6l12 12M18 6 6 18"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',back:'<path d="M15 18l-6-6 6-6"/>',swap:'<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',dir:'<path d="M12 2 22 12 12 22 2 12Z"/><path d="M10 14v-3h5M13 8.5 15.5 11 13 13.5"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',walk:'<circle cx="13" cy="4" r="2"/><path d="m9 21 3-7 3 3v4M7 12l3-4 4 1 2 3"/>'};
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',back:'<path d="M15 18l-6-6 6-6"/>',swap:'<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',dir:'<path d="M12 2 22 12 12 22 2 12Z"/><path d="M10 14v-3h5M13 8.5 15.5 11 13 13.5"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',bus:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21v-4M16 21v-4"/><circle cx="8.5" cy="14" r=".8"/><circle cx="15.5" cy="14" r=".8"/>',car:'<path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3z"/><circle cx="7.5" cy="13" r=".8"/><circle cx="16.5" cy="13" r=".8"/>',taxi:'<path d="M10 3h4v3h-4zM5 17v-5l2-5h10l2 5v5M3 17h18v3H3z"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',walk:'<circle cx="13" cy="4" r="2"/><path d="m9 21 3-7 3 3v4M7 12l3-4 4 1 2 3"/>'};
 const ico=(k,c='')=>`<svg class="ficon ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 function mapView(){
   if(mapOK===false)return mapViewSVG();
   const p=T.plan,tr=T.trip,mode=T.sheet==='plan'&&!tr?'route':'search',lit=LIGHT&&LIGHT.until>Date.now();
-  const mins=r=>Math.max(1,Math.round(r.dur/60)),km=r=>(r.dist/1000).toFixed(1).replace('.',',');
   const field=(id,ph)=>`<div class="rf"><span class="rdot ${id}"></span><input type="text" id="${id}" autocomplete="off" enterkeyhint="search" placeholder="${ph}" value="${esc(T.form[id])}" aria-label="${id==='from'?'Départ':'Arrivée'}"></div>`;
   let top;
   if(mode==='route')top=`<div class="gcard"><div class="rrow"><button class="xbtn" data-act="sheetpeek" aria-label="Retour">${ico('back')}</button>
      <div class="rfields">${field('from','Départ : votre position ou une adresse')}${field('to','Où allez-vous ?')}</div>
      <button class="xbtn" data-act="swap" aria-label="Inverser départ et arrivée">${ico('swap')}</button></div>
      <div class="sug" id="sug-from"></div><div class="sug" id="sug-to"></div>
+     <div class="mtabs" role="tablist">${Object.entries(TMODES).map(([k,[l,ic]])=>`<button role="tab" aria-selected="${T.tmode===k}" class="${T.tmode===k?'on':''}" data-act="tmode" data-m="${k}">${ico(ic)}${l}</button>`).join('')}</div>
      ${T.pickd.from&&T.pickd.from.n==='Ma position'?'':'<button class="chipbtn" data-act="locate">'+ico('loc')+' Partir de ma position</button>'}</div>`;
   else top=`<div class="gcard gsearch"><button class="gbar" data-act="sheetplan">${ico('search')}<span>On va où ?</span></button><button class="gdir" data-act="sheetplan" aria-label="Itinéraire">${ico('dir')}</button></div>
     <div class="chips gchips">${Object.entries(MF).map(([k,v])=>`<button class="${T.mf===k?'on':''}" data-mf="${k}">${v}</button>`).join('')}</div>`;
@@ -641,11 +653,9 @@ function mapView(){
     <p class="mute" style="margin:0">${esc((KIND[q.k]||['Lieu'])[0])}${d!=null?' · à '+(d<1000?d+' m':(d/1000).toFixed(1).replace('.',',')+' km'):''}</p>
     ${q.h?`<p style="margin:6px 0 0"><b>Horaires</b> · ${esc(q.h)}</p>`:''}${q.src?`<p class="mute" style="margin:6px 0 0">Source : ${esc(q.src)}</p>`:''}
     <button class="btn" style="margin-top:12px" data-act="toplace">${ico('dir')} Y aller à pied</button>`}
-  else if(tr)bottom=`<div class="rsum"><b class="big2">${mins(tr)} min</b><span class="mute">${km(tr)} km · ${tr.safe} lieu${tr.safe>1?'x':''} sûr${tr.safe>1?'s':''} sur le trajet</span></div>
-    <p style="margin:4px 0 10px">Vos proches suivent votre trajet vers <b>${esc(tr.b.n)}</b>.</p><button class="btn lv" data-act="arrived">Je suis à destination</button>`;
-  else if(mode==='route'&&p)bottom=`<div class="rsum"><b class="big2">${mins(p)} min</b><span class="mute">à pied · ${km(p)} km</span></div>
-    <p class="mute" style="margin:4px 0 10px">${p.safe} lieu${p.safe>1?'x':''} de sûreté à moins de 150 m du trajet</p><button class="btn" data-act="trip2">Démarrer et prévenir mes proches</button>`;
-  else if(mode==='route'&&T.calcBusy)bottom='<p class="mute" style="margin:6px 0">Calcul de l\'itinéraire…</p>';
+  else if(tr)bottom=tripCard(tr);
+  else if(mode==='route'&&p)bottom=planCard(p);
+  else if(mode==='route'&&T.calcBusy)bottom=`<p class="mute" style="margin:6px 0">Calcul de l'itinéraire ${TMODES[T.tmode][2]}…</p>`;
   if(lit&&T.sheet!=='place')bottom+=`<div class="lightnote">${ico('bulb')}<span>Éclairage renforcé autour de vous · encore ${Math.max(1,Math.ceil((LIGHT.until-Date.now())/60000))} min</span></div>`;
   return `<div class="fm">
   <div class="map ml" id="mslot">${mapOK===null?'<div class="loading">Chargement de la carte…</div>':''}</div>
@@ -710,12 +720,28 @@ function mapAct(a,el){
       const A=await ensurePick('from'),B=await ensurePick('to');
       if(!A){toast(T.form.from?'Départ introuvable à Toulouse':'Indiquez un départ ou touchez « Partir de ma position »');return}
       if(!B){toast(T.form.to?'Arrivée introuvable à Toulouse':'Indiquez une arrivée');return}
-      const r=await get(`${SRC.route}${A.ll[0]},${A.ll[1]};${B.ll[0]},${B.ll[1]}?overview=full&geometries=geojson`,{},15000);const j=await r.json();if(j.code!=='Ok'||!j.routes?.[0])throw 0;
-      const rt=j.routes[0],cs=rt.geometry.coordinates,all=MD.all||allPlaces();
-      const safe=all.filter(f=>cs.some(c=>hav(c,f.geometry.coordinates)<150)).length;
-      T.plan={a:A,b:B,geo:rt.geometry,dist:rt.distance,dur:rt.duration,safe};T.calcBusy=false;render();fitRoute(cs)}
+      const m=T.tmode;
+      if(m==='transit'){const opts=await transitPlan(A.ll,B.ll);if(!opts.length){toast('Aucun trajet en transports trouvé pour le moment');return}
+        T.plan={mode:m,a:A,b:B,opts,sel:0};pickOpt(T.plan,0)}
+      else{const prof=m==='walk'?'routed-foot':'routed-car';
+        const r=await get(`https://routing.openstreetmap.de/${prof}/route/v1/driving/${A.ll[0]},${A.ll[1]};${B.ll[0]},${B.ll[1]}?overview=full&geometries=geojson`,{},15000);const j=await r.json();if(j.code!=='Ok'||!j.routes?.[0])throw 0;
+        const rt=j.routes[0],cs=rt.geometry.coordinates;
+        T.plan={mode:m,a:A,b:B,feats:[{type:'Feature',geometry:rt.geometry,properties:{c:m==='walk'?'#8e8cf0':'#b22267'}}],coords:cs,walk:m==='walk'?cs:[],dist:rt.distance,dur:rt.duration,
+          safe:m==='walk'?safeAlong(cs):0}}
+      T.calcBusy=false;render();fitRoute(T.plan.coords)}
     catch(err){toast('Itinéraire indisponible pour le moment, réessayez')}finally{T.calcBusy=false;if(!T.plan)render()}})();return true}
-  if(a==='trip2'&&T.plan){T.trip=T.plan;T.plan=null;T.sheet='peek';render();fitRoute(T.trip.geo.coordinates);toast('Trajet partagé avec vos proches');return true}
+  if(a==='tmode'){T.tmode=el.dataset.m;T.plan=null;setRoute(null);render();if(T.pickd.from&&T.pickd.to||(T.form.from&&T.form.to))mapAct('calc');return true}
+  if(a==='popt'&&T.plan&&T.plan.opts){pickOpt(T.plan,+el.dataset.i);render();fitRoute(T.plan.coords);return true}
+  if(a==='lightroute'){const P=T.trip||T.plan;if(RLAMPS){RLAMPS=null;render();toast('Éclairage du trajet désactivé');return true}lightRoute(P);return true}
+  if(a==='vtcgo'&&T.plan){const v={plate:($('#vplate').value||'').trim().toUpperCase(),car:($('#vcar').value||'').trim(),driver:($('#vdrv').value||'').trim(),link:($('#vlink').value||'').trim()};
+    const er=$('#verr');if(!/^[A-Z0-9][A-Z0-9 -]{3,11}$/.test(v.plate)){if(er)er.textContent='Indiquez la plaque d\'immatriculation (ex. AB-123-CD).';return true}
+    if(v.link&&!/^https:\/\//.test(v.link)){if(er)er.textContent='Le lien de partage doit commencer par https://';return true}
+    T.trip={...T.plan,vtc:v,t0:Date.now(),dev:null,off:0};T.plan=null;T.sheet='peek';startWatch();vtcTimer();render();fitRoute(T.trip.coords);
+    toast('Protection VTC active : vos proches ont reçu la plaque et votre position');return true}
+  if(a==='vtcsim'&&T.trip){askCheck('Le véhicule s\'éloigne de l\'itinéraire prévu (simulation de démonstration).');return true}
+  if(a==='ckok'){closeCheck();toast('Merci. La protection continue.');return true}
+  if(a==='ckhelp'){closeCheck();startAlert(true);return true}
+  if(a==='trip2'&&T.plan){T.trip={...T.plan,t0:Date.now()};T.plan=null;T.sheet='peek';startWatch();render();fitRoute(T.trip.coords);toast('Trajet partagé avec vos proches');return true}
   if(a==='layers'){T.layers=!T.layers;render();return true}
   if(a==='sheetplan'){T.sheet='plan';T.layers=false;T.selPlace=null;
     const setMe=ll=>{if(ll&&inArea(ll)&&!T.pickd.from){myLL=ll;T.pickd.from={n:'Ma position',ll};T.form.from='Ma position'}};
@@ -724,7 +750,7 @@ function mapAct(a,el){
   if(a==='swap'){const f=T.pickd.from,t=T.pickd.to,ff=T.form.from,tt=T.form.to;T.pickd.from=t;T.pickd.to=f;T.form.from=tt;T.form.to=ff;if(!T.pickd.from)delete T.pickd.from;if(!T.pickd.to)delete T.pickd.to;T.plan=null;render();if(T.pickd.from&&T.pickd.to)mapAct('calc');return true}
   if(a==='sheetpeek'){T.sheet='peek';T.selPlace=null;if(!T.trip){T.plan=null;setRoute(null)}render();return true}
   if(a==='toplace'){const q=T.selPlace;if(!q)return true;T.pickd.to={n:q.n,ll:q.ll};T.form.to=q.n;T.plan=null;T.sheet='plan';
-    if(myLL&&inArea(myLL)){T.pickd.from={n:'Ma position',ll:myLL};T.form.from='Ma position';render();mapAct('calc')}else render();return true}
+    T.tmode='walk';if(myLL&&inArea(myLL)){T.pickd.from={n:'Ma position',ll:myLL};T.form.from='Ma position';render();mapAct('calc')}else render();return true}
   if(a==='lights'){if(LIGHT&&LIGHT.until>Date.now())lightsOff('Éclairage renforcé désactivé');else lightsOn(el);return true}
   if(a==='locme'){getPos().then(ll=>{if(!ll){toast('Position refusée ou indisponible');return}if(!inArea(ll)){toast('Vous êtes hors de Toulouse : la démo est centrée sur Toulouse');return}myLL=ll;render();M&&M.flyTo({center:ll,zoom:16})});return true}
   return false;
@@ -869,6 +895,99 @@ function contactModal(){const c=T.editC>=0?S.contacts[T.editC]:null;
   <p class="err" id="cerr" role="alert"></p>
   <div class="row"><button class="btn g" data-act="savec">Enregistrer</button><button class="btn ghost g" data-act="closemodal">Annuler</button></div>
   ${c?'<button class="btn ghost" style="margin-top:14px" data-act="delc">Retirer ce proche</button>':''}</div></div>`}
+/* ---------- modes de trajet : à pied, transports (Transitous), voiture, VTC / taxi ---------- */
+const TMODES={walk:['À pied','walk','à pied'],transit:['Transports','bus','en transports'],car:['Voiture','car','en voiture'],vtc:['VTC / taxi','taxi','en VTC']};
+T.tmode=T.tmode||'walk';
+const TRANSIT='https://api.transitous.org/api/v5/plan';
+const MLABEL={WALK:'Marche',BUS:'Bus',TRAM:'Tram',SUBWAY:'Métro',METRO:'Métro',SUBURBAN:'Train',RAIL:'Train',REGIONAL_RAIL:'TER',REGIONAL_FAST_RAIL:'TER',HIGHSPEED_RAIL:'TGV',LONG_DISTANCE:'Train',COACH:'Car',AERIAL_LIFT:'Téléphérique',FERRY:'Bateau',ODM:'Transport à la demande',FLEX:'Transport à la demande'};
+function decPoly(str,prec){const f=Math.pow(10,prec||6),out=[];let i=0,lat=0,lng=0;
+  while(i<str.length){let b,sh=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32&&i<str.length);lat+=(r&1)?~(r>>1):(r>>1);
+    sh=0;r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32&&i<str.length);lng+=(r&1)?~(r>>1):(r>>1);out.push([lng/f,lat/f])}return out}
+const hhmm=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+async function transitPlan(a,b){const r=await get(`${TRANSIT}?fromPlace=${a[1]},${a[0]}&toPlace=${b[1]},${b[0]}`,{},15000);if(!r.ok)throw 0;const j=await r.json();
+  return (j.itineraries||[]).slice(0,4).map(it=>({dur:+it.duration||0,start:it.startTime,end:it.endTime,transfers:+it.transfers||0,
+    legs:(it.legs||[]).map(l=>{const pts=l.legGeometry&&l.legGeometry.points?decPoly(String(l.legGeometry.points),+l.legGeometry.precision||6):[];
+      const col=/^[0-9a-f]{6}$/i.test(l.routeColor||'')?'#'+l.routeColor:'#b22267',tcol=/^[0-9a-f]{6}$/i.test(l.routeTextColor||'')?'#'+l.routeTextColor:'#ffffff';
+      return{mode:String(l.mode||''),route:String(l.routeShortName||l.displayName||'').slice(0,12),c:col,tc:tcol,from:String((l.from&&l.from.name)||'').replace('START','Départ'),to:String((l.to&&l.to.name)||'').replace('END','Arrivée'),
+        head:String(l.headsign||'').slice(0,60),dur:+l.duration||0,dist:+l.distance||0,start:l.startTime,stops:(l.intermediateStops||[]).length,pts}})})).filter(o=>o.legs.length)}
+function pickOpt(P,i){const o=P.opts[i];P.sel=i;P.dur=o.dur;P.dist=o.legs.reduce((s,l)=>s+(l.dist||0),0);
+  P.feats=o.legs.filter(l=>l.pts.length>1).map(l=>({type:'Feature',geometry:{type:'LineString',coordinates:l.pts},properties:l.mode==='WALK'?{w:true}:{c:l.c}}));
+  P.coords=o.legs.flatMap(l=>l.pts);P.walk=o.legs.filter(l=>l.mode==='WALK').flatMap(l=>l.pts);P.safe=safeAlong(P.walk)}
+function segDist(p,a,b){const k=Math.cos(p[1]*Math.PI/180)*111320,m=110540,ax=(a[0]-p[0])*k,ay=(a[1]-p[1])*m,bx=(b[0]-p[0])*k,by=(b[1]-p[1])*m,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;
+  let t=L?-(ax*dx+ay*dy)/L:0;t=Math.max(0,Math.min(1,t));const x=ax+t*dx,y=ay+t*dy;return Math.sqrt(x*x+y*y)}
+function distLine(p,cs){if(!cs||!cs.length)return Infinity;if(cs.length===1)return hav(p,cs[0]);let d=Infinity;for(let i=1;i<cs.length;i++){const v=segDist(p,cs[i-1],cs[i]);if(v<d)d=v}return d}
+function safeAlong(cs){if(!cs||!cs.length)return 0;return (MD.all||allPlaces()).filter(f=>distLine(f.geometry.coordinates,cs)<150).length}
+const mins=r=>Math.max(1,Math.round((r.dur||0)/60)),km=r=>((r.dist||0)/1000).toFixed(1).replace('.',',');
+function badges(o){return o.legs.map(l=>l.mode==='WALK'?`<span class="lb" style="background:var(--soft);color:var(--ink)">${ico('walk')}${Math.max(1,Math.round(l.dur/60))}</span>`
+  :`<span class="lb" style="background:${esc(l.c)};color:${esc(l.tc)}">${esc(MLABEL[l.mode]||'Ligne')} ${esc(l.route)}</span>`).join('<span class="mute">›</span>')}
+function stepsList(o){return `<ol class="steps2">${o.legs.map(l=>l.mode==='WALK'
+  ?`<li><span class="tm">${hhmm(l.start)}</span><span>Marcher ${Math.max(1,Math.round(l.dur/60))} min${l.dist?' ('+Math.round(l.dist)+' m)':''} jusqu'à <b>${esc(l.to)}</b></span></li>`
+  :`<li><span class="tm">${hhmm(l.start)}</span><span><span class="lb" style="background:${esc(l.c)};color:${esc(l.tc)}">${esc(MLABEL[l.mode]||'Ligne')} ${esc(l.route)}</span> direction ${esc(l.head)}<br><small class="mute">De ${esc(l.from)} à <b>${esc(l.to)}</b>${l.stops?' · '+(l.stops+1)+' arrêts':''} · ${Math.max(1,Math.round(l.dur/60))} min</small></span></li>`).join('')}</ol>`}
+function lightBtn(P){if(!(P.walk&&P.walk.length))return '';
+  return RLAMPS?`<div class="lightnote">${ico('bulb')}<span>Éclairage du trajet : ${RLAMPS.pts.length} lampadaire${RLAMPS.pts.length>1?'s':''} s'allument à votre passage</span></div><button class="btn ghost" style="margin-top:8px" data-act="lightroute">Arrêter l'éclairage du trajet</button>`
+   :`<button class="btn ghost" style="margin-top:8px" data-act="lightroute">${ico('bulb')} Éclairer mon trajet à pied</button>`}
+function planCard(p){
+  if(p.mode==='transit'){const o=p.opts[p.sel];
+    return `<div class="rsum"><b class="big2">${mins(p)} min</b><span class="mute">en transports · ${hhmm(o.start)} → ${hhmm(o.end)}${o.transfers?' · '+o.transfers+' correspondance'+(o.transfers>1?'s':''):''}</span></div>
+    ${p.opts.map((x,i)=>`<button class="opt2 ${i===p.sel?'on':''}" data-act="popt" data-i="${i}"><div class="row"><b>${hhmm(x.start)} → ${hhmm(x.end)}</b><span class="mute">${mins(x)} min</span></div><div class="row" style="margin-top:4px">${badges(x)}</div></button>`).join('')}
+    ${stepsList(o)}<p class="mute" style="margin:0 0 8px">${p.safe} lieu${p.safe>1?'x':''} de sûreté près des trajets à pied</p>
+    <button class="btn" data-act="trip2">Démarrer et prévenir mes proches</button>${lightBtn(p)}
+    <p class="mute" style="font-size:12px;margin:8px 0 0">Horaires : <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous et ses sources</a> (dont Tisséo)</p>`}
+  if(p.mode==='vtc')return `<div class="rsum"><b class="big2">${mins(p)} min</b><span class="mute">en VTC ou taxi · ${km(p)} km</span></div>
+    <p class="mute" style="margin:4px 0 6px">Une application de VTC ne partage pas sa course avec AelySafe : on protège donc le trajet depuis votre téléphone.</p>
+    <label class="f" for="vplate">Plaque d'immatriculation *</label><input type="text" id="vplate" autocomplete="off" autocapitalize="characters" placeholder="AB-123-CD" style="text-transform:uppercase">
+    <div class="row" style="align-items:flex-end"><div class="g"><label class="f" for="vcar">Véhicule</label><input type="text" id="vcar" placeholder="Toyota Prius grise"></div><div class="g"><label class="f" for="vdrv">Prénom du chauffeur</label><input type="text" id="vdrv" placeholder="Karim"></div></div>
+    <label class="f" for="vlink">Lien de partage de la course (facultatif)</label><input type="url" id="vlink" inputmode="url" placeholder="https://…">
+    <p class="mute" style="font-size:13px;margin:4px 0 0">Dans Uber, Bolt ou Heetch, pendant la course : « Partager le statut du trajet » puis copier le lien et le coller ici.</p>
+    <p class="err" id="verr" role="alert"></p>
+    <div class="vtcbox"><b>Pendant la course</b>, AelySafe suit la position de votre téléphone et la compare à l'itinéraire prévu. En cas de détour important, d'arrêt prolongé ou de retard, il vous demande « Tout va bien ? ». Sans réponse en 60 secondes, une alerte silencieuse part avec la plaque du véhicule.</div>
+    <button class="btn" data-act="vtcgo">${ico('shield')} Démarrer la protection VTC</button>`;
+  return `<div class="rsum"><b class="big2">${mins(p)} min</b><span class="mute">${TMODES[p.mode][2]} · ${km(p)} km</span></div>
+    ${p.mode==='walk'?`<p class="mute" style="margin:4px 0 10px">${p.safe} lieu${p.safe>1?'x':''} de sûreté à moins de 150 m du trajet</p>`:'<p class="mute" style="margin:4px 0 10px">Vos proches pourront suivre votre position pendant le trajet.</p>'}
+    <button class="btn" data-act="trip2">Démarrer et prévenir mes proches</button>${lightBtn(p)}`}
+function tripCard(tr){
+  if(tr.mode==='vtc'){const v=tr.vtc,eta=new Date(tr.t0+tr.dur*1000);
+    return `<div class="rsum"><b class="big2">${ico('shield')} Protection VTC</b><span class="mute">arrivée prévue vers ${eta.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span></div>
+    <div class="vtcbox"><b>${esc(v.plate)}</b>${v.car?' · '+esc(v.car):''}${v.driver?' · chauffeur : '+esc(v.driver):''}<br><small>Transmis à ${S.contacts.length} proche${S.contacts.length>1?'s':''} avec votre position en direct${v.link?' et le lien de la course':''}.</small></div>
+    <p class="mute" id="vtcdev" style="margin:4px 0 10px">${tr.dev==null?'En attente de votre position GPS…':'Écart avec l\'itinéraire prévu : '+Math.round(tr.dev)+' m'}</p>
+    <button class="btn lv" data-act="arrived">Je suis à destination</button><button class="btn ghost" style="margin-top:8px" data-act="vtcsim">Simuler un détour (démo)</button>`}
+  return `<div class="rsum"><b class="big2">${mins(tr)} min</b><span class="mute">${TMODES[tr.mode||'walk'][2]}${tr.dist?' · '+km(tr)+' km':''}</span></div>
+    <p style="margin:4px 0 10px">Vos proches suivent votre trajet vers <b>${esc(tr.b.n)}</b>.</p>${tr.mode==='transit'?stepsList(tr.opts[tr.sel]):''}
+    <button class="btn lv" data-act="arrived">Je suis à destination</button>${lightBtn(tr)}`}
+
+/* ---------- suivi GPS pendant un trajet ---------- */
+let WATCH=null,vtcT=null,ckT=null;
+function startWatch(){if(!navigator.geolocation||WATCH!=null)return;try{WATCH=navigator.geolocation.watchPosition(p=>onPos([p.coords.longitude,p.coords.latitude]),()=>{},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}catch(e){}}
+function stopWatch(){if(WATCH!=null){try{navigator.geolocation.clearWatch(WATCH)}catch(e){}WATCH=null}}
+function onPos(ll){if(!inArea(ll))return;myLL=ll;const tr=T.trip;
+  if(M){M.getSource('ae-user').setData(fc([pt(ll,{})]));if(RLAMPS)M.getSource('ae-rlamps').setData(fc(RLAMPS.pts.map(q=>pt(q,{on:lampOn(q)}))))}
+  if(tr&&tr.mode==='vtc'){tr.dev=distLine(ll,tr.coords);const el=document.getElementById('vtcdev');if(el)el.textContent='Écart avec l\'itinéraire prévu : '+Math.round(tr.dev)+' m';
+    if(tr.dev>600){tr.off++;if(tr.off>=3)askCheck('Le véhicule s\'éloigne de l\'itinéraire prévu ('+Math.round(tr.dev)+' m).')}else tr.off=0;
+    if(tr.lastLL&&hav(tr.lastLL,ll)<15){tr.still=(tr.still||Date.now());if(Date.now()-tr.still>5*60e3&&hav(ll,tr.b.ll)>300)askCheck('Le véhicule est arrêté depuis plus de 5 minutes.')}else tr.still=0;tr.lastLL=ll}}
+function vtcTimer(){clearInterval(vtcT);vtcT=setInterval(()=>{const tr=T.trip;if(!tr||tr.mode!=='vtc'){clearInterval(vtcT);return}
+  if(!tr.lateAsked&&Date.now()>tr.t0+tr.dur*1000+15*60e3){tr.lateAsked=true;askCheck('Vous devriez être arrivé à destination depuis 15 minutes.')}},30000)}
+function askCheck(reason){if(T.alert||T.modalKind==='check')return;T.check={reason,until:Date.now()+60000};T.modalKind='check';buzz([300,150,300]);
+  notify('AelySafe : tout va bien ?',reason,'aely-check');render();clearInterval(ckT);
+  ckT=setInterval(()=>{const el=document.getElementById('ckc'),left=Math.max(0,Math.ceil((T.check.until-Date.now())/1000));if(el)el.textContent=left;
+    if(left<=0){closeCheck();toast('Pas de réponse : alerte silencieuse envoyée avec la plaque du véhicule');startAlert(true)}},1000)}
+function closeCheck(){clearInterval(ckT);T.modalKind=null;if(T.trip)T.trip.off=0,T.trip.still=0;render()}
+function checkModal(){return `<div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="ckt"><div class="card"><h2 id="ckt">Tout va bien ?</h2><p>${esc(T.check.reason)}</p>
+  <p class="mute">Sans réponse dans <b id="ckc">60</b> secondes, une alerte silencieuse part vers vos proches et les personnes vérifiées à proximité.</p>
+  <div class="row" style="margin-top:10px"><button class="btn lv g" data-act="ckok">Oui, tout va bien</button><button class="btn g" data-act="ckhelp">Non, j'ai besoin d'aide</button></div></div></div>`}
+
+/* ---------- éclairer mon trajet : lampadaires le long du parcours à pied (simulation smart city) ---------- */
+let RLAMPS=null;
+function lampOn(q){return !myLL||!WATCH?1:(hav(q,myLL)<130?1:0)}
+async function lightRoute(P){const cs=P&&P.walk;if(!cs||!cs.length)return;toast('Recherche des lampadaires sur votre trajet…');
+  const lo=cs.reduce((b,c)=>[Math.min(b[0],c[0]),Math.min(b[1],c[1]),Math.max(b[2],c[0]),Math.max(b[3],c[1])],[180,90,-180,-90]),pad=.0004;
+  let pts=[],src='';
+  try{const w=`in_bbox(geo_point_2d, ${lo[1]-pad}, ${lo[0]-pad}, ${lo[3]+pad}, ${lo[2]+pad})`;const r=await get(`https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/points-lumineux/exports/json?select=geo_point_2d&where=${encodeURIComponent(w)}`,{},20000);
+    if(r.ok){const j=await r.json();pts=(Array.isArray(j)?j:[]).map(x=>x.geo_point_2d).filter(g=>g&&isFinite(g.lon)&&isFinite(g.lat)).map(g=>[+g.lon,+g.lat]);src='Ville de Toulouse'}}catch(e){}
+  if(!pts.length){const j=await overpass(`[out:json][timeout:20];node["highway"="street_lamp"](${lo[1]-pad},${lo[0]-pad},${lo[3]+pad},${lo[2]+pad});out;`,15000);if(j){pts=(j.elements||[]).filter(e=>isFinite(e.lat)).map(e=>[e.lon,e.lat]);src='OpenStreetMap'}}
+  pts=pts.filter(q=>distLine(q,cs)<=25);
+  if(!pts.length){toast('Aucun lampadaire référencé le long de ce trajet');return}
+  RLAMPS={pts,src};render();toast(`${pts.length} lampadaires s'allumeront à votre passage (simulation : en production, demande envoyée au réseau d'éclairage de la ville)`)}
+
 /* ---------- objet connecté ---------- */
 function modalWrap(inner){return `<div class="modal" role="dialog" aria-modal="true"><div class="card">${inner}<button class="btn ghost" style="margin-top:10px" data-act="closemodal">Fermer</button></div></div>`}
 function deviceBody(inModal){const dn={watch:['Montre connectée','Apple Watch, Wear OS, Garmin…'],band:['Bracelet AelySafe','Appui long pour alerter'],key:['Porte-clés AelySafe','À accrocher à son sac']};
